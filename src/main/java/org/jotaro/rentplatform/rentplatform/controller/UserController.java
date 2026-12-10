@@ -12,7 +12,7 @@ import java.util.Optional;
 public class UserController {
     private final UserService userService;
 
-   public UserController(UserService userService) {
+    public UserController(UserService userService) {
         this.userService = userService;
     }
 
@@ -39,7 +39,7 @@ public class UserController {
 
     @PutMapping("/{id}")
     public String changeUser(@PathVariable Long id, @RequestBody User updatedUser) {
-      return userService.changeUser(id, updatedUser);
+        return userService.changeUser(id, updatedUser);
     }
 
 

@@ -8,6 +8,7 @@ import java.util.Optional;
 
 public interface RentalRequestRepository extends JpaRepository<RentalRequest, Long> {
     Optional<RentalRequest> findByTenantIdAndPropertyIdAndStatusIn(Long tenantId, Long propertyId, List<RentalRequest.RequestStatus> status);
+    List<RentalRequest> findByPropertyIdAndStatusAndIdNot(Long propertyId, RentalRequest.RequestStatus status, Long requestId);
 
 
 }

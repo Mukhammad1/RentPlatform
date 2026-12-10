@@ -7,6 +7,7 @@ import org.jotaro.rentplatform.rentplatform.repository.PropertyRepository;
 import org.jotaro.rentplatform.rentplatform.repository.RentalRequestRepository;
 import org.jotaro.rentplatform.rentplatform.repository.UserRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -75,6 +76,7 @@ public class RentalRequestService {
         rentalRequestRepository.deleteById(requestId);
     }
 
+    @Transactional
     public void acceptRequest(Long requestId, Long ownerId) {
         RentalRequest existingRequest = rentalRequestRepository.findById(requestId).orElseThrow(() -> new RuntimeException("Заявка не найдена"));
 
@@ -89,6 +91,13 @@ public class RentalRequestService {
 
 
         existingRequest.setStatus(RentalRequest.RequestStatus.ACCEPTED);
+
+        List<RentalRequest> excessRequests = rentalRequestRepository.findByPropertyIdAndStatusAndIdNot(property.getId(), RentalRequest.RequestStatus.PENDING, requestId);
+        for (RentalRequest o : excessRequests) {
+            o.setStatus(RentalRequest.RequestStatus.REJECTED);
+        }
+
+        rentalRequestRepository.saveAll(excessRequests);
         rentalRequestRepository.save(existingRequest);
 
 

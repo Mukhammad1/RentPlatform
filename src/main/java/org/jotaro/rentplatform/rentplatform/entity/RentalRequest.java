@@ -3,7 +3,6 @@ package org.jotaro.rentplatform.rentplatform.entity;
 import jakarta.persistence.*;
 
 import javax.annotation.processing.Generated;
-import java.util.function.Predicate;
 
 
 @Entity
