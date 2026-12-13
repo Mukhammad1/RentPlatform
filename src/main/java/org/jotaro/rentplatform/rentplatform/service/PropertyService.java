@@ -1,3 +1,4 @@
+
 package org.jotaro.rentplatform.rentplatform.service;
 
 import org.jotaro.rentplatform.rentplatform.entity.Property;
@@ -5,11 +6,10 @@ import org.jotaro.rentplatform.rentplatform.entity.User;
 import org.jotaro.rentplatform.rentplatform.repository.PropertyRepository;
 import org.springframework.stereotype.Service;
 import org.jotaro.rentplatform.rentplatform.repository.UserRepository;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.util.List;
 import java.util.Optional;
-
-import static java.nio.file.Files.setOwner;
 
 @Service
 public class PropertyService {
@@ -25,27 +25,37 @@ public class PropertyService {
         return propertyRepository.findAll();
     }
 
-    public Property createProperty(Property property, Long userId) {
-        User user = userRepository.findById(userId).orElseThrow();
+    public Property createProperty(Property property, String email) {
+        User user = userRepository.findByEmail(email).orElseThrow();
         property.setOwner(user);
+        if (!user.getRoles().contains(User.Role.OWNER)) {
+            user.getRoles().add(User.Role.OWNER);
+            userRepository.save(user);
+        }
         return propertyRepository.save(property);
-
     }
 
-    public void deleteProperty(Long id) {
-        propertyRepository.deleteById(id);
-    }
+    public void deleteProperty(Long id, String email) {
+        Property property = propertyRepository.findById(id).orElseThrow();
 
-    public void deleteAllProperty() {
-        propertyRepository.deleteAll();
+        if (!property.getOwner().getEmail().equals(email)) {
+            throw new AccessDeniedException("You are not the owner");
+        }
+
+        propertyRepository.delete(property);
     }
 
     public Optional<Property> getProperty(Long id) {
         return propertyRepository.findById(id);
     }
 
-    public void putProperty(Long id, Property updatedProperty) {
-        Property property = propertyRepository.findById(id).orElse(null);
+    public void putProperty(Long id, Property updatedProperty, String email) {
+        Property property = propertyRepository.findById(id).orElseThrow();
+
+        if (!property.getOwner().getEmail().equals(email)) {
+            throw new AccessDeniedException("You are not the owner");
+        }
+
         property.setTitle(updatedProperty.getTitle());
         property.setAddress(updatedProperty.getAddress());
         property.setArea(updatedProperty.getArea());
