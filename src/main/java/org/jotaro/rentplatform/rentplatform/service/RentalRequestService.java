@@ -6,6 +6,7 @@ import org.jotaro.rentplatform.rentplatform.entity.User;
 import org.jotaro.rentplatform.rentplatform.repository.PropertyRepository;
 import org.jotaro.rentplatform.rentplatform.repository.RentalRequestRepository;
 import org.jotaro.rentplatform.rentplatform.repository.UserRepository;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -77,12 +78,12 @@ public class RentalRequestService {
     }
 
     @Transactional
-    public void acceptRequest(Long requestId, Long ownerId) {
+    public void acceptRequest(Long requestId, String email) {
         RentalRequest existingRequest = rentalRequestRepository.findById(requestId).orElseThrow(() -> new RuntimeException("Заявка не найдена"));
 
         Property property = existingRequest.getProperty();
 
-        if (!property.getOwner().getId().equals(ownerId)) {
+        if (!property.getOwner().getEmail().equals(email)) {
             throw new RuntimeException("Только владелец собственности может принимать заявку");
         }
         if (existingRequest.getStatus() != RentalRequest.RequestStatus.PENDING) {

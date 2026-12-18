@@ -2,6 +2,8 @@ package org.jotaro.rentplatform.rentplatform.controller;
 
 import org.jotaro.rentplatform.rentplatform.entity.User;
 import org.jotaro.rentplatform.rentplatform.service.UserService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,9 +23,10 @@ public class UserController {
         return userService.getAllUser();
     }
 
-    @GetMapping("/{id}")
-    public Optional<User> getUserById(@PathVariable Long id) {
-        return userService.getUserById(id);
+
+    @GetMapping("/me")
+    public Optional<User> getUser(@AuthenticationPrincipal UserDetails userDetails) {
+        return userService.getUserByEmail(userDetails.getUsername());
     }
 
     @PostMapping
@@ -31,15 +34,15 @@ public class UserController {
         return userService.addUser(user);
     }
 
-    @DeleteMapping("/{id}")
-    public String deleteUser(@PathVariable Long id) {
-        return userService.deleteUser(id);
+    @DeleteMapping("/me")
+    public String deleteUser(@AuthenticationPrincipal UserDetails userDetails) {
+        return userService.deleteUser(userDetails.getUsername());
 
     }
 
-    @PutMapping("/{id}")
-    public String changeUser(@PathVariable Long id, @RequestBody User updatedUser) {
-        return userService.changeUser(id, updatedUser);
+    @PatchMapping("/me")
+    public String changeUser(@AuthenticationPrincipal UserDetails userDetails, @RequestBody User updatedUser) {
+        return userService.changeUser(userDetails.getUsername(), updatedUser);
     }
 
 

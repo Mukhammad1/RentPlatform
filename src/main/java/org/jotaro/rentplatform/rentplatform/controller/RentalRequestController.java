@@ -3,6 +3,8 @@ package org.jotaro.rentplatform.rentplatform.controller;
 import org.jotaro.rentplatform.rentplatform.entity.RentalRequest;
 import org.jotaro.rentplatform.rentplatform.repository.RentalRequestRepository;
 import org.jotaro.rentplatform.rentplatform.service.RentalRequestService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -42,10 +44,10 @@ public class RentalRequestController {
     }
 
     @PatchMapping("/{id}/accept")
-    public void acceptRequest(@PathVariable(name = "id") Long requestId, @RequestParam Long ownerId) {
-        rentalRequestService.acceptRequest(requestId, ownerId);
+    public void acceptRequest(@PathVariable(name = "id") Long requestId, @AuthenticationPrincipal UserDetails userDetails) {
+        rentalRequestService.acceptRequest(requestId, userDetails.getUsername());
+
+
     }
-
-
 }
 

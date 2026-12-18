@@ -26,6 +26,10 @@ public class SecurityConfig {
                    .requestMatchers(HttpMethod.DELETE, "/properties/*").authenticated()
                    .requestMatchers("/rental-requests/**").authenticated()
                    .requestMatchers("/rental-contracts/**").authenticated()
+                   .requestMatchers(HttpMethod.PATCH, "//rental-requests/*/status")
+                   .hasRole("ADMIN")
+                   .requestMatchers(HttpMethod.GET, "/users")
+                   .hasRole("ADMIN")
                    .anyRequest().authenticated());
 
            http.csrf(AbstractHttpConfigurer::disable);

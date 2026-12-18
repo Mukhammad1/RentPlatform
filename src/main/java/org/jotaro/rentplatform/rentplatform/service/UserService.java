@@ -2,6 +2,8 @@ package org.jotaro.rentplatform.rentplatform.service;
 
 import org.jotaro.rentplatform.rentplatform.entity.User;
 import org.jotaro.rentplatform.rentplatform.repository.UserRepository;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -28,24 +30,24 @@ public class UserService {
         return userRepository.findAll();
     }
 
-    public Optional<User> getUserById(Long id) {
-        return userRepository.findById(id);
+    public Optional<User> getUserByEmail(String email) {
+        return userRepository.findByEmail(email);
     }
 
-    public String deleteUser(Long id) {
-        userRepository.deleteById(id);
-        return "Пользователь с id: " + id + " удален";
+    public String deleteUser(String email) {
+        userRepository.deleteByEmail(email);
+        return "Ваш аккаунт удален";
     }
 
-    public String changeUser(Long id, User updatedUser) {
-        User user = userRepository.findById(id).orElse(null);
+    public String changeUser(String email, User updatedUser) {
+        User user = userRepository.findByEmail(email).orElse(null);
         if (user == null) {
             return "Пользователь не найден";
         }
         user.setName(updatedUser.getName());
         user.setEmail(updatedUser.getEmail());
         userRepository.save(user);
-        return "Пользователь с id: " + id + " - успешно изменен";
+        return "Данные успешно изменены";
 
     }
 }
